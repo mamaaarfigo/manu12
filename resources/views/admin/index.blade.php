@@ -95,15 +95,15 @@
                             <div class="mt-4 w-full space-y-2">
                                 <label class="w-full cursor-pointer rounded-full bg-blue-600/20 px-4 py-2 text-center text-xs font-bold uppercase tracking-wider text-blue-300 border border-blue-500/30 hover:bg-blue-600/40 transition inline-block">
                                     ✏️ Cambiar Foto
-                                    <input type="file" name="image" accept="image/*" class="hidden" onchange="previewImage(this, 'preview_edit_{{ $product->id }}', 'placeholder_edit_{{ $product->id }}')">
+                                    <input type="file" id="image_{{ $product->id }}" name="image" accept="image/*" class="hidden" onchange="previewImage(this, 'preview_edit_{{ $product->id }}', 'placeholder_edit_{{ $product->id }}', 'remove_image_{{ $product->id }}')">
                                 </label>
                                 
                                 @if($product->image_url && trim($product->image_url) !== '')
-                                    <button type="button" onclick="removeImage({{ $product->id }})" class="w-full rounded-full bg-red-600/20 px-4 py-2 text-xs font-bold uppercase tracking-wider text-red-300 border border-red-500/30 hover:bg-red-600/40 transition">
+                                    <button type="button" onclick="removeImage('{{ $product->id }}')" class="w-full rounded-full bg-red-600/20 px-4 py-2 text-xs font-bold uppercase tracking-wider text-red-300 border border-red-500/30 hover:bg-red-600/40 transition">
                                         🗑️ Eliminar Foto
                                     </button>
-                                    <input type="hidden" id="remove_image_{{ $product->id }}" name="remove_image" value="0">
                                 @endif
+                                <input type="hidden" id="remove_image_{{ $product->id }}" name="remove_image" value="0">
                             </div>
                         </div>
 
@@ -189,7 +189,7 @@
                     </div>
                     <label class="mt-4 w-full cursor-pointer rounded-full bg-green-500/20 px-4 py-2 text-center text-xs font-bold uppercase tracking-wider text-green-300 border border-green-500/30 hover:bg-green-500/40 transition inline-block">
                         ✓ Seleccionar Foto
-                        <input type="file" name="image" accept="image/*" class="hidden" onchange="previewImage(this, 'preview_create', 'placeholder_create')">
+                        <input type="file" id="image_create" name="image" accept="image/*" class="hidden" onchange="previewImage(this, 'preview_create', 'placeholder_create')">
                     </label>
                 </div>
 
@@ -243,9 +243,15 @@
     </section>
 
     <script>
-        function previewImage(input, previewId, placeholderId) {
+        function previewImage(input, previewId, placeholderId, removeImageInputId = null) {
             const preview = document.getElementById(previewId);
             const placeholder = placeholderId ? document.getElementById(placeholderId) : null;
+            
+            // Si existe campo de "eliminar imagen", resetear su valor
+            if (removeImageInputId) {
+                const removeInput = document.getElementById(removeImageInputId);
+                if (removeInput) removeInput.value = '0';
+            }
             
             if (input.files && input.files[0]) {
                 const reader = new FileReader();
@@ -262,17 +268,20 @@
 
         function removeImage(productId) {
             // Marcar que se debe eliminar la imagen
-            document.getElementById('remove_image_' + productId).value = '1';
+            const removeInput = document.getElementById('remove_image_' + productId);
+            if (removeInput) {
+                removeInput.value = '1';
+            }
             
             // Resetear preview
             const preview = document.getElementById('preview_edit_' + productId);
             const placeholder = document.getElementById('placeholder_edit_' + productId);
-            const fileInput = document.querySelector('input[name="image"]');
+            const fileInput = document.getElementById('image_' + productId);
             
-            preview.classList.add('hidden');
-            placeholder.classList.remove('hidden');
+            if (preview) preview.classList.add('hidden');
+            if (placeholder) placeholder.classList.remove('hidden');
             
-            // Limpiar input de archivo
+            // Limpiar input de archivo específico
             if (fileInput) fileInput.value = '';
             
             alert('✓ La foto será eliminada al guardar los cambios');
